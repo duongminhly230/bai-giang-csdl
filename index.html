@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài giảng Cơ sở dữ liệu (D101CD4) - ĐH KTCN Long An</title>
+  <title>Cổng Học Tập Tương Tác CSDL (D101CD4) – Lớp 25TH2 | ThS. Dương Minh Lý</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
   <style>
@@ -11,11 +11,11 @@
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #1E293B; }
     .bg-navy { background-color: #1B365D; }
     .text-navy { color: #1B365D; }
-    .tab-btn.active { background: #1B365D; color: #FFFFFF; box-shadow: 0 2px 8px rgba(27,54,93,0.22); }
+    .tab-btn.active { background: #1B365D; color: #FFFFFF; box-shadow: 0 2px 8px rgba(27,54,93,0.24); }
     .diagram-card img { cursor: zoom-in; transition: transform 0.2s ease; }
-    .diagram-card img:hover { transform: scale(1.015); }
-    .prose-table th { background: #1B365D; color: #FFF; padding: 10px 12px; text-align: left; font-size: 0.9rem; }
-    .prose-table td { padding: 9px 12px; border-bottom: 1px solid #E2E8F0; font-size: 0.9rem; vertical-align: top; }
+    .diagram-card img:hover { transform: scale(1.012); }
+    .prose-table th { background: #1B365D; color: #FFF; padding: 10px 12px; text-align: left; font-size: 0.86rem; }
+    .prose-table td { padding: 9px 12px; border-bottom: 1px solid #E2E8F0; font-size: 0.86rem; vertical-align: top; }
     .prose-table tr:nth-child(even) td { background: #F8FAFC; }
     .sql-editor { font-family: 'Consolas', 'Courier New', monospace; }
   </style>
@@ -27,29 +27,133 @@
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
       <div>
         <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Trường ĐH Kinh tế Công nghiệp Long An • Khoa Công nghệ</div>
-        <h1 class="text-xl md:text-2xl font-bold mt-0.5">Học phần: CƠ SỞ DỮ LIỆU (D101CD4)</h1>
-        <p class="text-xs md:text-sm text-amber-200">Chương 1: Tổng quan về Hệ quản trị CSDL và Kiến trúc CSDL • SQL Server</p>
+        <h1 class="text-xl md:text-2xl font-bold mt-0.5">CƠ SỞ DỮ LIỆU (D101CD4) – CỔNG BÀI GIẢNG TƯƠNG TÁC</h1>
+        <p class="text-xs md:text-sm text-amber-200">Lớp: <strong>25TH2</strong> • Phòng máy 12 • GV: <strong>ThS. Dương Minh Lý</strong> • Học kỳ II (26/12/2026 – 06/03/2027)</p>
       </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="px-2.5 py-1 rounded-full bg-teal-600/90 text-white font-medium">3 Tín chỉ (2.1.0)</span>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="QLDaoTao_SQLServer.sql" download class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold shadow transition">⬇ Tải Script SQL Mẫu</a>
+        <span class="px-2.5 py-1.5 rounded-lg bg-white/15 text-blue-100 font-semibold">60 Tiết • 8 Tuần</span>
       </div>
     </div>
   </header>
 
-  <!-- NAVIGATION TABS -->
+  <!-- STICKY NAVIGATION TABS -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto">
-      <button onclick="switchTab('lecture')" id="btn-lecture" class="tab-btn active px-4 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">1. Bài giảng Chương 1</button>
-      <button onclick="switchTab('homework')" id="btn-homework" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">2. Bài tập Thực hành</button>
-      <button onclick="switchTab('sql')" id="btn-sql" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">3. SQL Playground</button>
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex gap-1.5 overflow-x-auto">
+      <button onclick="switchTab('schedule')" id="btn-schedule" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">📅 Lịch 8 Tuần (25TH2)</button>
+      <button onclick="switchTab('ch1')" id="btn-ch1" class="tab-btn active px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition">Chương 1: Tổng quan &amp; ER</button>
+      <button onclick="switchTab('ch2')" id="btn-ch2" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Chương 2: Quan hệ &amp; 3NF</button>
+      <button onclick="switchTab('ch3')" id="btn-ch3" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Chương 3: Ngôn ngữ SQL</button>
+      <button onclick="switchTab('ch4')" id="btn-ch4" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Chương 4: Ràng buộc &amp; Trigger</button>
+      <button onclick="switchTab('ch5')" id="btn-ch5" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Chương 5: Bảo mật &amp; Đồ án</button>
+      <button onclick="switchTab('sql')" id="btn-sql" class="tab-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 whitespace-nowrap transition ml-auto">💻 SQL Playground</button>
     </div>
   </nav>
 
   <!-- MAIN CONTENT -->
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
 
-    <!-- ==================== TAB 1: LECTURE ==================== -->
-    <section id="tab-lecture" class="space-y-6">
+    <!-- ==================== TAB 0: 8-WEEK TIMETABLE (25TH2) ==================== -->
+    <section id="tab-schedule" class="hidden space-y-5">
+      <div class="bg-gradient-to-r from-blue-900 to-teal-800 text-white rounded-2xl p-5 md:p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold uppercase">Thời khóa biểu chính thức</span>
+            <h2 class="text-xl md:text-2xl font-bold mt-1.5">Phân bổ Thời lượng 8 Tuần (12 Ca = 60 Tiết) – Lớp 25TH2</h2>
+            <p class="text-xs md:text-sm text-blue-100 mt-1">Học Thứ 7 hằng tuần tại <strong>Phòng máy 12</strong> • Sáng (T2–6: <code>07:20–11:35</code>) • Chiều (T7–11: <code>12:15–16:25</code> ở Tuần 1, 3, 5, 7)</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-white/10 p-3 rounded-xl">
+            <div><div class="text-lg font-extrabold text-amber-300">10%</div><div>6 Bài tập lớp</div></div>
+            <div><div class="text-lg font-extrabold text-teal-300">30%</div><div>BC Giữa kỳ</div></div>
+            <div><div class="text-lg font-extrabold text-pink-300">60%</div><div>Đồ án HP</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="prose-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="w-32">Tuần / Ngày</th>
+                <th class="w-28">Ca học</th>
+                <th>Nội dung Giảng dạy, Mô phỏng Tương tác &amp; Thực hành Phòng máy 12</th>
+                <th class="w-44">Đánh giá / Tiến độ</th>
+                <th class="w-28">Mở bài học</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tuần 1</strong><br><span class="text-xs text-slate-500">26/12/2026 (10t)</span></td>
+                <td>Sáng (5t LT)<br>Chiều (5t TH)</td>
+                <td><strong>Chương 1: Tổng quan DBMS, Mô hình ER &amp; Chuyển đổi sang Quan hệ</strong><br>• Sáng: Lý thuyết + <em>5 Mô phỏng tương tác</em> (Dư thừa File/DBMS, Dựng ER, Máy biến đổi ER→Bảng, MVC/3-Tier, Độc lập DL).<br>• Chiều: Thực hành vẽ ER trên <code>draw.io</code>, giải Bài 1–3, làm quen SSMS.</td>
+                <td><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Bài tập #1</span><br><span class="text-xs">Chia nhóm Đồ án</span></td>
+                <td><button onclick="switchTab('ch1')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 1 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 2</strong><br><span class="text-xs text-slate-500">02/01/2027 (5t)</span></td>
+                <td>Sáng (5t LT)</td>
+                <td><strong>Chương 2: Mô hình Quan hệ E. F. Codd &amp; Chuẩn hóa Dữ liệu</strong><br>• Thuộc tính, Quan hệ, Bộ, Siêu khóa/Khóa chính/Khóa ngoại, Phụ thuộc hàm, Bao đóng X⁺, Chuẩn hóa <code>1NF → 2NF → 3NF</code> (<em>3 Mô phỏng tương tác</em>).</td>
+                <td><span class="text-xs">Giao chuẩn hóa lược đồ Đồ án nhóm</span></td>
+                <td><button onclick="switchTab('ch2')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 2 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 3</strong><br><span class="text-xs text-slate-500">09/01/2027 (10t)</span></td>
+                <td>Sáng (5t TH)<br>Chiều (5t LT)</td>
+                <td>• <strong>Sáng (Buổi 4):</strong> Giải bài tập Bao đóng &amp; Chuẩn hóa 3NF; tạo Database &amp; Diagram đầu tiên trên SQL Server.<br>• <strong>Chiều (Buổi 5): Chương 3 (Phần 1)</strong> – Kiểu dữ liệu T-SQL, <code>NULL</code>, <code>SELECT, FROM, WHERE, ORDER BY, SELECT INTO</code>.</td>
+                <td><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Bài tập #2</span><br><span class="text-xs">Duyệt ER/3NF Đồ án</span></td>
+                <td><button onclick="switchTab('ch3')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 3 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 4</strong><br><span class="text-xs text-slate-500">16/01/2027 (5t)</span></td>
+                <td>Sáng (5t TH)</td>
+                <td><strong>Thực hành Chương 3 (Phần 1):</strong> Chạy <code>QLDaoTao_SQLServer.sql</code>, giải 15 câu truy vấn lọc đơn bảng; viết script tạo bảng &amp; nhập liệu mẫu cho Đồ án nhóm.</td>
+                <td><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Bài tập #3</span></td>
+                <td><button onclick="switchTab('sql')" class="px-2.5 py-1 bg-teal-600 text-white text-xs font-bold rounded-lg">SQL Lab →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 5</strong><br><span class="text-xs text-slate-500">23/01/2027 (10t)</span></td>
+                <td>Sáng (5t LT)<br>Chiều (5t TH)</td>
+                <td><strong>Chương 3 (Phần 2): Truy vấn nâng cao &amp; Thủ tục lưu trữ</strong><br>• Sáng: <code>INNER/LEFT/RIGHT JOIN</code>, <code>GROUP BY &amp; HAVING</code>, <code>UNION</code>, <code>Subquery</code>, <code>INSERT/UPDATE/DELETE</code>, <code>Stored Procedure</code> (<em>Mô phỏng Phễu SELECT &amp; Bàn ghép JOIN</em>).<br>• Chiều: Thực hành 20 câu SQL nâng cao &amp; hướng dẫn Báo cáo Giữa kỳ.</td>
+                <td><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Bài tập #4</span><br><span class="text-xs">Giao BC Giữa kỳ</span></td>
+                <td><button onclick="switchTab('ch3')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 3 →</button></td>
+              </tr>
+              <tr class="bg-amber-50">
+                <td colspan="5" class="text-center font-bold text-amber-800 py-2">🌸 Nghỉ Tết Nguyên Đán 3 tuần (24/01/2027 – 19/02/2027) – Các nhóm hoàn thiện dữ liệu &amp; slide Báo cáo Giữa kỳ</td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 6</strong><br><span class="text-xs text-slate-500">20/02/2027 (5t)</span></td>
+                <td>Sáng (5t LT+GK)</td>
+                <td>• <strong>Tiết 2–4: Chương 4</strong> – Ràng buộc toàn vẹn (<code>PK, FK CASCADE, UNIQUE, CHECK</code>), <code>VIEW</code> &amp; <code>TRIGGER</code> (<em>Mô phỏng Khiên RBTV &amp; Bảng ảo inserted/deleted</em>).<br>• <strong>Tiết 5–6: Báo cáo Giữa kỳ Đợt 1</strong> (50% số nhóm – 20p/nhóm).</td>
+                <td><span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 text-xs font-bold">Giữa kỳ 30% (Đợt 1)</span></td>
+                <td><button onclick="switchTab('ch4')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 4 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 7</strong><br><span class="text-xs text-slate-500">27/02/2027 (10t)</span></td>
+                <td>Sáng (5t TH+GK)<br>Chiều (5t LT/TH)</td>
+                <td>• <strong>Sáng (Buổi 10):</strong> Thực hành Ràng buộc, View, Trigger + <strong>Báo cáo Giữa kỳ Đợt 2</strong>.<br>• <strong>Chiều (Buổi 11): Chương 5 – Bảo mật CSDL</strong> (<code>Login, User, Role, GRANT, DENY, REVOKE</code> – <em>Mô phỏng Bàn cờ phân quyền</em>) + Tổng duyệt Đồ án.</td>
+                <td><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs font-bold">Bài tập #5 &amp; #6</span><br><span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 text-xs font-bold">Giữa kỳ 30% (Đợt 2)</span></td>
+                <td><button onclick="switchTab('ch5')" class="px-2.5 py-1 bg-navy text-white text-xs font-bold rounded-lg">Chương 5 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tuần 8</strong><br><span class="text-xs text-slate-500">06/03/2027 (5t)</span></td>
+                <td>Sáng (5t ĐA)</td>
+                <td><strong>Bảo vệ Đồ án Kết thúc Học phần (Buổi 12):</strong> Thuyết trình Slide + Demo trực tiếp CSDL, Truy vấn, Stored Procedure, Trigger, Phân quyền trên SQL Server + Vấn đáp cá nhân.</td>
+                <td><span class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 text-xs font-bold">Đồ án Cuối kỳ 60%</span></td>
+                <td><button onclick="switchTab('ch5')" class="px-2.5 py-1 bg-emerald-700 text-white text-xs font-bold rounded-lg">Checklist ĐA →</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: CHAPTER 1 (WEEK 1 - 10 PERIODS) ==================== -->
+    <section id="tab-ch1" class="space-y-6">
+      <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📅 <strong>Lịch phân bổ Lớp 25TH2:</strong> Tuần 1 – Thứ 7, <strong>26/12/2026</strong> (Sáng 5 tiết Lý thuyết + Chiều 5 tiết Thực hành vẽ ER tại Phòng máy 12)</span>
+        <span class="font-bold">5 Mô phỏng tương tác + Bài tập chấm điểm #1</span>
+      </div>
       <!-- Objectives & Quick Jump -->
       <div class="bg-blue-50 border-l-4 border-blue-600 rounded-r-xl p-4 shadow-sm">
         <h2 class="font-bold text-navy text-base">Mục tiêu Chương 1 (CLO.1, CLO.2, CLO.4, CLO.5)</h2>
@@ -248,10 +352,6 @@
           </div>
         </details>
       </article>
-    </section>
-
-    <!-- ==================== TAB 2: PRACTICE EXERCISES ==================== -->
-    <section id="tab-homework" class="hidden space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
         <h2 class="text-xl font-bold text-navy border-b pb-2">Bài tập Thực hành Chương 1 (Tuần 2 – 5 tiết)</h2>
 
@@ -290,34 +390,291 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: SQL PLAYGROUND ==================== -->
+    <!-- ==================== TAB 2: CHAPTER 2 (WEEK 2 AM & WEEK 3 AM) ==================== -->
+    <section id="tab-ch2" class="hidden space-y-6">
+      <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📅 <strong>Lịch phân bổ Lớp 25TH2:</strong> Tuần 2 Sáng (<strong>02/01/2027</strong> – 5t LT) &amp; Tuần 3 Sáng (<strong>09/01/2027</strong> – 5t TH tại Phòng máy 12)</span>
+        <span class="font-bold">3 Mô phỏng tương tác + Bài tập chấm điểm #2</span>
+      </div>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">2.1. Các khái niệm cơ bản của Mô hình Quan hệ E. F. Codd</h2>
+        <p class="text-sm leading-relaxed">
+          Trong mô hình quan hệ, mọi dữ liệu được biểu diễn dưới dạng <strong>Quan hệ (Bảng 2 chiều)</strong>. Số cột gọi là <strong>Bậc (Degree)</strong>, số dòng hiện có gọi là <strong>Lực lượng (Cardinality)</strong>. Khung cấu trúc <code>Q(A1, A2, ..., An)</code> gọi là <strong>Lược đồ quan hệ</strong> (ổn định), còn tập các dòng dữ liệu tại một thời điểm gọi là <strong>Thể hiện của quan hệ</strong>.
+        </p>
+        <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+          <img src="images/chuong2/hinh2_1_cau_truc_quan_he.png" alt="Hình 2.1" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[420px] object-contain" />
+          <p class="text-xs italic text-slate-500 mt-2">Hình 2.1: Giải phẫu cấu trúc Bảng Quan hệ (bấm vào ảnh để phóng to).</p>
+        </div>
+
+        <h3 class="font-bold text-blue-700 text-base pt-2">2.1.6. Siêu khóa – Khóa chỉ định – Khóa chính – Khóa ngoại</h3>
+        <!-- INTERACTIVE C2 SIM 1 -->
+        <div class="rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase">Tương tác 2.1</span>
+            <span class="font-bold text-navy text-sm">Trạm Thử nghiệm Khóa: Tích chọn cột để phân biệt Siêu khóa &amp; Khóa chỉ định!</span>
+          </div>
+          <div id="c2-sim1"></div>
+        </div>
+
+        <details class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <summary class="cursor-pointer text-xs font-semibold text-slate-600 hover:text-navy">📊 Xem Sơ đồ tập hợp Siêu khóa ⊃ Khóa chỉ định ⊃ Khóa chính (Hình 2.2)</summary>
+          <div class="diagram-card mt-2 text-center">
+            <img src="images/chuong2/hinh2_2_phan_loai_khoa.png" alt="Hình 2.2" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[400px] object-contain" />
+          </div>
+        </details>
+
+        <h3 class="font-bold text-blue-700 text-base pt-2">2.1.7 – 2.1.9. Phụ thuộc hàm (FD) &amp; Máy tính Bao đóng X⁺ từng bước</h3>
+        <p class="text-sm leading-relaxed">
+          Phụ thuộc hàm <code>X → Y</code> nghĩa là giá trị của <code>X</code> xác định duy nhất giá trị của <code>Y</code>. Tính <strong>Bao đóng <code>X⁺</code></strong> (tập tất cả các thuộc tính suy diễn được từ <code>X</code> nhờ tập phụ thuộc hàm <code>F</code>) là công cụ cốt lõi để kiểm tra một tập thuộc tính có phải là <strong>Khóa</strong> hay không (nếu <code>X⁺ = U</code> thì <code>X</code> là Siêu khóa!).
+        </p>
+
+        <!-- INTERACTIVE C2 SIM 2 -->
+        <div class="rounded-2xl border-2 border-teal-300 bg-gradient-to-br from-teal-50/60 to-slate-50 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-extrabold uppercase">Tương tác 2.2 • Công cụ Giải Bài Tập</span>
+              <span class="font-bold text-navy text-sm">Máy tính Bao đóng X⁺ &amp; Kiểm tra Siêu khóa tự động từng bước</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="c2LoadPreset(0)" class="px-2.5 py-1 bg-white border border-teal-300 rounded-lg font-semibold text-teal-800 hover:bg-teal-100">Mẫu 1 (Cơ bản)</button>
+              <button onclick="c2LoadPreset(1)" class="px-2.5 py-1 bg-white border border-teal-300 rounded-lg font-semibold text-teal-800 hover:bg-teal-100">Mẫu 2 (Bài tập #2 lớp)</button>
+              <button onclick="c2LoadPreset(2)" class="px-2.5 py-1 bg-white border border-teal-300 rounded-lg font-semibold text-teal-800 hover:bg-teal-100">Mẫu 3 (Đào tạo)</button>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-12 gap-2.5 text-xs">
+            <div class="md:col-span-3">
+              <label class="font-bold text-slate-600 block mb-1">Tập thuộc tính U:</label>
+              <input id="c2U" type="text" value="A,B,C,D,E" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono" />
+            </div>
+            <div class="md:col-span-6">
+              <label class="font-bold text-slate-600 block mb-1">Tập phụ thuộc hàm F (cách nhau dấu phẩy):</label>
+              <input id="c2F" type="text" value="AB->C, C->D, D->E" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="font-bold text-slate-600 block mb-1">Tính bao đóng của X:</label>
+              <div class="flex gap-1.5">
+                <input id="c2X" type="text" value="AB" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono font-bold text-navy" />
+                <button onclick="c2RunClosure()" class="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg shrink-0">Giải!</button>
+              </div>
+            </div>
+          </div>
+          <div id="c2ClosureOut"></div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">2.2. Chuẩn hóa Lược đồ Quan hệ (UNF → 1NF → 2NF → 3NF)</h2>
+        <!-- INTERACTIVE C2 SIM 3 -->
+        <div class="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold uppercase">Tương tác 2.3</span>
+            <span class="font-bold text-navy text-sm">Xưởng Phẫu thuật Tách bảng Chuẩn hóa 1NF → 2NF → 3NF</span>
+          </div>
+          <div id="c2-sim3"></div>
+        </div>
+
+        <details class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <summary class="cursor-pointer text-xs font-semibold text-slate-600 hover:text-navy">📊 Xem Sơ đồ quy trình chuẩn hóa chuẩn giáo trình (Hình 2.3)</summary>
+          <div class="diagram-card mt-2 text-center">
+            <img src="images/chuong2/hinh2_3_quy_trinh_chuan_hoa.png" alt="Hình 2.3" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[410px] object-contain" />
+          </div>
+        </details>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm space-y-2">
+          <div class="font-bold text-amber-900">📝 Bài tập Thực hành Chương 2 (Tuần 3 Sáng – 09/01/2027 – Chấm Bài tập #2)</div>
+          <p class="text-xs text-slate-700"><strong>Bài 1:</strong> Cho <code>R(A,B,C,D,E,G)</code> và <code>F = { AB→C, C→A, BC→D, ACD→B, D→EG, BE→C }</code>. Tính <code>(AB)⁺</code>, <code>(BD)⁺</code> (có thể kiểm chứng bằng Máy tính 2.2 ở trên!) và tìm tất cả các khóa chỉ định của R.</p>
+          <p class="text-xs text-slate-700"><strong>Bài 2:</strong> Phân rã bảng <code>DONHANG(SoHD, NgayLap, MaKH, TenKH, DiaChiKH, MaSP, TenSP, DonGia, SoLuong)</code> về dạng chuẩn <strong>3NF</strong> và thực hành tạo trực tiếp 4 bảng kèm <em>Database Diagram</em> trên SQL Server tại Phòng máy 12.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 3: CHAPTER 3 (SQL - 20 PERIODS) ==================== -->
+    <section id="tab-ch3" class="hidden space-y-6">
+      <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📅 <strong>Lịch phân bổ Lớp 25TH2 (20 tiết):</strong> Tuần 3 Chiều (09/01) • Tuần 4 Sáng (16/01) • Tuần 5 Sáng &amp; Chiều (23/01/2027)</span>
+        <span class="font-bold">Mô phỏng SELECT + JOIN + Chấm Bài tập #3 &amp; #4</span>
+      </div>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-5">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">3.1 &amp; 3.2. Ngôn ngữ T-SQL &amp; Phễu Thực thi câu lệnh SELECT</h2>
+        <div class="grid md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy">Chuỗi tiếng Việt Unicode</div>
+            <p class="mt-1 text-slate-600">Khai báo kiểu <code>NVARCHAR(n)</code> và luôn đặt chữ <code>N</code> trước hằng chuỗi: <code>N'Nguyễn Văn An'</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-bold text-amber-900">Bẫy so sánh với NULL</div>
+            <p class="mt-1 text-slate-700">Không bao giờ viết <code>= NULL</code>! Phải viết <code>WHERE MaLop IS NULL</code> hoặc <code>IS NOT NULL</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+            <div class="font-bold text-teal-900">WHERE khác HAVING chỗ nào?</div>
+            <p class="mt-1 text-slate-700"><code>WHERE</code> lọc từng dòng thô trước khi gộp; <code>HAVING</code> lọc trên hàm gộp (<code>AVG, COUNT, SUM</code>) sau <code>GROUP BY</code>!</p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE C3 SIM 1 -->
+        <div class="rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase">Tương tác 3.1</span>
+            <span class="font-bold text-navy text-sm">Phễu Thực thi thật sự của câu lệnh SELECT bên trong SQL Server (Bấm từng bước 1 → 5)</span>
+          </div>
+          <div id="c3-sim1"></div>
+        </div>
+
+        <details class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <summary class="cursor-pointer text-xs font-semibold text-slate-600 hover:text-navy">📊 Xem Sơ đồ Thứ tự viết vs. Thứ tự thực thi SELECT (Hình 3.1)</summary>
+          <div class="diagram-card mt-2 text-center">
+            <img src="images/chuong3/hinh3_1_thu_tu_thuc_thi_select.png" alt="Hình 3.1" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[390px] object-contain" />
+          </div>
+        </details>
+
+        <h3 class="font-bold text-blue-700 text-base pt-2">3.2.5. Phép kết nối nhiều bảng (INNER / LEFT / RIGHT / FULL JOIN)</h3>
+        <!-- INTERACTIVE C3 SIM 2 -->
+        <div class="rounded-2xl border-2 border-teal-300 bg-gradient-to-br from-teal-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-extrabold uppercase">Tương tác 3.2 • Cực dễ hiểu</span>
+            <span class="font-bold text-navy text-sm">Bàn Ghép Bảng Động: Bấm chuyển đổi 4 loại JOIN để xem dòng nào giữ, dòng nào thành NULL!</span>
+          </div>
+          <div id="c3-sim2"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong3/hinh3_2_cac_phep_join.png" alt="Hình 3.2" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[260px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 3.2: Biểu đồ Venn 4 phép JOIN.</p>
+          </div>
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong3/hinh3_3_groupby_va_thutuc.png" alt="Hình 3.3" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[260px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 3.3: Cơ chế GROUP BY – HAVING &amp; Stored Procedure.</p>
+          </div>
+        </div>
+
+        <!-- ONE-CLICK RUN IN PLAYGROUND -->
+        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
+          <div class="text-xs font-bold text-amber-300 uppercase">⚡ Bấm 1 chạm để nạp &amp; chạy thử ngay trong SQL Playground:</div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="tryInPlayground(`SELECT MaSV, HoTen, NgaySinh FROM SINHVIEN WHERE MaLop = '25TH2' ORDER BY NgaySinh ASC;`)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg font-semibold">▶ Lọc SV lớp 25TH2</button>
+            <button onclick="tryInPlayground(`SELECT sv.MaSV, sv.HoTen, COALESCE(l.TenLop, 'Chưa phân lớp') AS TenLop
+FROM SINHVIEN sv LEFT JOIN LOP l ON sv.MaLop = l.MaLop;`)" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 rounded-lg font-semibold">▶ LEFT JOIN tìm SV chưa có lớp</button>
+            <button onclick="tryInPlayground(`SELECT l.MaLop, l.TenLop, COUNT(sv.MaSV) AS SiSo
+FROM LOP l LEFT JOIN SINHVIEN sv ON l.MaLop = sv.MaLop
+GROUP BY l.MaLop, l.TenLop;`)" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 rounded-lg font-semibold">▶ Đếm sĩ số từng lớp (kể cả 0 SV)</button>
+            <button onclick="tryInPlayground(`SELECT * FROM MONHOC mh
+WHERE NOT EXISTS (SELECT 1 FROM DANGKY dk WHERE dk.MaMH = mh.MaMH);`)" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 rounded-lg font-semibold">▶ Subquery: Môn chưa ai đăng ký</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: CHAPTER 4 (CONSTRAINTS & TRIGGER) ==================== -->
+    <section id="tab-ch4" class="hidden space-y-6">
+      <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📅 <strong>Lịch phân bổ Lớp 25TH2:</strong> Tuần 6 Sáng (<strong>20/02/2027</strong>) &amp; Tuần 7 Sáng (<strong>27/02/2027</strong>) – Lý thuyết, Thực hành &amp; Báo cáo Giữa kỳ 30%</span>
+        <span class="font-bold">2 Mô phỏng tương tác + Bài tập #5</span>
+      </div>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-5">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">4.1 &amp; 4.2. Ràng buộc toàn vẹn &amp; Cơ chế Trigger trong SQL Server</h2>
+
+        <!-- INTERACTIVE C4 SIM 1 -->
+        <div class="rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[11px] font-extrabold uppercase">Tương tác 4.1</span>
+            <span class="font-bold text-navy text-sm">Khiên Bảo vệ Ràng buộc Toàn vẹn (PK, FK, CHECK &amp; Thử nghiệm xóa dây chuyền CASCADE)</span>
+          </div>
+          <div id="c4-sim1"></div>
+        </div>
+
+        <!-- INTERACTIVE C4 SIM 2 -->
+        <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-extrabold uppercase">Tương tác 4.2</span>
+            <span class="font-bold text-navy text-sm">Máy Soi Bảng ảo [inserted] &amp; [deleted] bên trong Trigger khi chạy INSERT / UPDATE / DELETE</span>
+          </div>
+          <div id="c4-sim2"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong4/hinh4_1_cac_rang_buoc_sql.png" alt="Hình 4.1" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[260px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 4.1: 4 loại Ràng buộc toàn vẹn trên SQL Server.</p>
+          </div>
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong4/hinh4_2_co_che_trigger.png" alt="Hình 4.2" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[260px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 4.2: Cơ chế Trigger &amp; ROLLBACK TRANSACTION.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 5: CHAPTER 5 (SECURITY & FINAL PROJECT) ==================== -->
+    <section id="tab-ch5" class="hidden space-y-6">
+      <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📅 <strong>Lịch phân bổ Lớp 25TH2:</strong> Tuần 7 Chiều (<strong>27/02/2027</strong> – Chương 5) &amp; Tuần 8 Sáng (<strong>06/03/2027</strong> – Bảo vệ Đồ án 60%)</span>
+        <span class="font-bold">Bàn cờ Phân quyền + Checklist Rubric Đồ án</span>
+      </div>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-5">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">5.1 – 5.4. Bảo mật Cơ sở dữ liệu &amp; Phân quyền GRANT / DENY / REVOKE</h2>
+
+        <!-- INTERACTIVE C5 SIM 1 -->
+        <div class="rounded-2xl border-2 border-teal-300 bg-gradient-to-br from-teal-50/60 to-slate-50 p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-extrabold uppercase">Tương tác 5.1</span>
+            <span class="font-bold text-navy text-sm">Bàn cờ Phân quyền SQL Server: Kiểm chứng trực tiếp quy tắc DENY luôn thắng GRANT!</span>
+          </div>
+          <div id="c5-sim1"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong5/hinh5_1_kien_truc_bao_mat.png" alt="Hình 5.1" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[250px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 5.1: Kiến trúc bảo mật 4 lớp SQL Server.</p>
+          </div>
+          <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img src="images/chuong5/hinh5_2_grant_revoke.png" alt="Hình 5.2" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[250px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-1.5">Hình 5.2: WITH GRANT OPTION &amp; REVOKE CASCADE.</p>
+          </div>
+        </div>
+
+        <h3 class="font-bold text-blue-700 text-base pt-2">5.5. Tự kiểm tra Tiến độ &amp; Ước tính Điểm Đồ án Học phần (Rubric 5 – 60%)</h3>
+        <!-- INTERACTIVE C5 SIM 2 -->
+        <div class="rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/60 to-slate-50 p-4 shadow-sm">
+          <div id="c5-sim2"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 6: SQL PLAYGROUND (CLASS 25TH2 DATASET) ==================== -->
     <section id="tab-sql" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold text-navy">SQL Playground – Thực hành trực tiếp trên trình duyệt</h2>
-            <p class="text-xs text-slate-500">Đã nạp sẵn CSDL mẫu <strong>Quản lý Đào tạo</strong> (4 bảng từ Hình 1.5: <code>LOP</code>, <code>SINHVIEN</code>, <code>MONHOC</code>, <code>DANGKY</code>).</p>
+            <p class="text-xs text-slate-500">Nạp sẵn CSDL mẫu <strong>Quản lý Đào tạo Lớp 25TH2</strong> (5 bảng: <code>KHOA</code>, <code>LOP</code>, <code>SINHVIEN</code>, <code>MONHOC</code>, <code>DANGKY</code>).</p>
           </div>
           <span id="sqlReadyBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Đang khởi tạo SQL Engine...</span>
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="setSqlSample(1)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 1: Xem bảng SINHVIEN</button>
-          <button onclick="setSqlSample(2)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 2: JOIN Sinh viên + Lớp</button>
-          <button onclick="setSqlSample(3)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 3: Bảng điểm theo Môn học</button>
-          <button onclick="setSqlSample(4)" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold rounded-lg">Mẫu 4: Điểm TB từng Sinh viên</button>
+          <button onclick="setSqlSample(1)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">1. DS Sinh viên 25TH2</button>
+          <button onclick="setSqlSample(2)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">2. LEFT JOIN (cả SV chưa có lớp)</button>
+          <button onclick="setSqlSample(3)" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold rounded-lg">3. GROUP BY &amp; HAVING &gt;= 8.0</button>
+          <button onclick="setSqlSample(4)" class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-800 font-semibold rounded-lg">4. Subquery: Môn chưa ai đăng ký</button>
         </div>
 
-        <textarea id="sqlInput" rows="5" class="sql-editor w-full p-3.5 text-sm bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">SELECT sv.MaSV, sv.HoTen, l.TenLop, mh.TenMH, dk.DiemTK
+        <textarea id="sqlInput" rows="6" class="sql-editor w-full p-3.5 text-sm bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">SELECT sv.MaSV, sv.HoTen, l.TenLop, mh.TenMH, dk.DiemTK
 FROM SINHVIEN sv
 JOIN LOP l ON sv.MaLop = l.MaLop
 JOIN DANGKY dk ON sv.MaSV = dk.MaSV
 JOIN MONHOC mh ON dk.MaMH = mh.MaMH
 ORDER BY dk.DiemTK DESC;</textarea>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <button onclick="runSqlQuery()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow text-sm">▶ Chạy câu lệnh SQL</button>
-          <button onclick="initSqlPlayground(true)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">Khôi phục CSDL mẫu</button>
+          <button onclick="initSqlPlayground(true)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">↺ Khôi phục CSDL gốc</button>
+          <a href="QLDaoTao_SQLServer.sql" download class="ml-auto text-xs font-bold text-blue-700 hover:underline">⬇ Tải trọn bộ file QLDaoTao_SQLServer.sql mở trên SSMS Phòng máy 12</a>
         </div>
 
         <div id="sqlOutput" class="overflow-x-auto"></div>
@@ -327,20 +684,21 @@ ORDER BY dk.DiemTK DESC;</textarea>
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-500">
-    Trường ĐH Kinh tế Công nghiệp Long An – Khoa Công nghệ • Học phần Cơ sở dữ liệu (D101CD4)
+  <footer class="bg-white border-t border-slate-200 py-3.5 text-center text-xs text-slate-500">
+    Trường ĐH Kinh tế Công nghiệp Long An – Khoa Công nghệ • Học phần Cơ sở dữ liệu (D101CD4) – Lớp 25TH2 – GV: ThS. Dương Minh Lý
   </footer>
 
-  <!-- LIGHTBOX MODAL FOR DIAGRAMS -->
+  <!-- LIGHTBOX MODAL -->
   <div id="lightbox" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightboxImg" src="" alt="Zoom" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl bg-white p-2" />
   </div>
 
   <script>
     let sqlDb = null;
+    const ALL_TABS = ['schedule', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'sql'];
 
-    function switchTab(name) {
-      ['lecture', 'homework', 'sql'].forEach(t => {
+    window.switchTab = function(name) {
+      ALL_TABS.forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
         const btn = document.getElementById('btn-' + t);
         if (t === name) {
@@ -348,81 +706,90 @@ ORDER BY dk.DiemTK DESC;</textarea>
           btn.classList.remove('bg-slate-100', 'text-slate-700');
         } else {
           btn.classList.remove('active');
-          btn.classList.add('bg-slate-100', 'text-slate-700');
+          if (t !== 'sql') btn.classList.add('bg-slate-100', 'text-slate-700');
         }
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    };
 
-    function openLightbox(img) {
+    window.openLightbox = function(img) {
       document.getElementById('lightboxImg').src = img.src;
       document.getElementById('lightbox').classList.remove('hidden');
-    }
+    };
 
-    async function initSqlPlayground(notify) {
+    window.initSqlPlayground = async function(notify) {
       const badge = document.getElementById('sqlReadyBadge');
       try {
         const SQL = await initSqlJs({ locateFile: f => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + f });
         sqlDb = new SQL.Database();
         sqlDb.run(`
-          CREATE TABLE LOP (MaLop TEXT PRIMARY KEY, TenLop TEXT, KhoaHoc INT);
-          CREATE TABLE SINHVIEN (MaSV TEXT PRIMARY KEY, HoTen TEXT, NgaySinh TEXT, MaLop TEXT REFERENCES LOP(MaLop));
+          CREATE TABLE KHOA (MaKhoa TEXT PRIMARY KEY, TenKhoa TEXT);
+          CREATE TABLE LOP (MaLop TEXT PRIMARY KEY, TenLop TEXT, KhoaHoc INT, MaKhoa TEXT);
+          CREATE TABLE SINHVIEN (MaSV TEXT PRIMARY KEY, HoTen TEXT, NgaySinh TEXT, GioiTinh TEXT, MaLop TEXT);
           CREATE TABLE MONHOC (MaMH TEXT PRIMARY KEY, TenMH TEXT, SoTinChi INT);
-          CREATE TABLE DANGKY (MaSV TEXT, MaMH TEXT, HocKy TEXT, DiemTK REAL, PRIMARY KEY(MaSV, MaMH));
+          CREATE TABLE DANGKY (MaSV TEXT, MaMH TEXT, HocKy TEXT, DiemTK REAL, PRIMARY KEY(MaSV, MaMH, HocKy));
 
-          INSERT INTO LOP VALUES ('TIN01','CNTT K25A',2025),('TIN02','CNTT K25B',2025);
+          INSERT INTO KHOA VALUES ('CNTT','Khoa Công nghệ Thông tin'),('KT','Khoa Kinh tế');
+          INSERT INTO LOP VALUES ('25TH1','ĐH Tin học K25A',2025,'CNTT'),('25TH2','ĐH Tin học K25B',2025,'CNTT'),('25KT1','ĐH Kế toán K25',2025,'KT');
           INSERT INTO SINHVIEN VALUES
-            ('SV001','Nguyễn Văn An','12/04/2007','TIN01'),
-            ('SV002','Trần Thị Bình','05/09/2007','TIN01'),
-            ('SV003','Lê Minh Chi','20/11/2007','TIN02');
-          INSERT INTO MONHOC VALUES ('CSDL','Cơ sở dữ liệu',3),('LTC','Lập trình C',3),('MMT','Mạng máy tính',3);
+            ('25SV001','Nguyễn Văn An','2007-04-12','Nam','25TH2'),
+            ('25SV002','Trần Thị Bình','2007-09-05','Nữ','25TH2'),
+            ('25SV003','Lê Minh Chi','2007-11-20','Nữ','25TH2'),
+            ('25SV004','Phạm Quốc Dũng','2007-02-18','Nam','25TH1'),
+            ('25SV005','Võ Hoàng Em','2007-07-30','Nam',NULL);
+          INSERT INTO MONHOC VALUES
+            ('D101CD4','Cơ sở dữ liệu',3),
+            ('D102LTC','Lập trình C căn bản',3),
+            ('D103CTDL','Cấu trúc dữ liệu & GT',4),
+            ('D104MMT','Mạng máy tính',3);
           INSERT INTO DANGKY VALUES
-            ('SV001','CSDL','HK1-2025',8.5),('SV001','LTC','HK1-2025',7.8),
-            ('SV002','CSDL','HK1-2025',9.0),('SV002','MMT','HK1-2025',8.2),
-            ('SV003','CSDL','HK1-2025',7.5),('SV003','LTC','HK1-2025',8.8);
+            ('25SV001','D101CD4','HK2_2627',8.5),('25SV001','D102LTC','HK2_2627',7.8),
+            ('25SV002','D101CD4','HK2_2627',9.0),('25SV002','D103CTDL','HK2_2627',8.3),
+            ('25SV003','D101CD4','HK2_2627',4.2),('25SV004','D101CD4','HK2_2627',7.3);
         `);
         badge.textContent = '✓ SQL Engine sẵn sàng';
         badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
-        if (notify) runSqlQuery();
+        if (notify) window.runSqlQuery();
       } catch (e) {
         badge.textContent = 'Không tải được SQL Engine';
       }
-    }
+    };
 
-    function setSqlSample(n) {
+    window.setSqlSample = function(n) {
       const samples = {
-        1: 'SELECT * FROM SINHVIEN;',
-        2: 'SELECT sv.MaSV, sv.HoTen, l.TenLop, l.KhoaHoc\nFROM SINHVIEN sv\nJOIN LOP l ON sv.MaLop = l.MaLop;',
-        3: 'SELECT sv.MaSV, sv.HoTen, mh.TenMH, dk.DiemTK\nFROM DANGKY dk\nJOIN SINHVIEN sv ON dk.MaSV = sv.MaSV\nJOIN MONHOC mh ON dk.MaMH = mh.MaMH\nORDER BY dk.DiemTK DESC;',
-        4: 'SELECT sv.MaSV, sv.HoTen, ROUND(AVG(dk.DiemTK), 2) AS DiemTB\nFROM SINHVIEN sv\nJOIN DANGKY dk ON sv.MaSV = dk.MaSV\nGROUP BY sv.MaSV, sv.HoTen;'
+        1: "SELECT MaSV, HoTen, NgaySinh, GioiTinh FROM SINHVIEN WHERE MaLop = '25TH2';",
+        2: "SELECT sv.MaSV, sv.HoTen, COALESCE(l.TenLop, 'Chưa phân lớp') AS TenLop\nFROM SINHVIEN sv LEFT JOIN LOP l ON sv.MaLop = l.MaLop;",
+        3: "SELECT sv.MaSV, sv.HoTen, COUNT(dk.MaMH) AS SoMon, ROUND(AVG(dk.DiemTK), 2) AS DiemTB\nFROM SINHVIEN sv JOIN DANGKY dk ON sv.MaSV = dk.MaSV\nGROUP BY sv.MaSV, sv.HoTen\nHAVING AVG(dk.DiemTK) >= 8.0;",
+        4: "SELECT * FROM MONHOC mh\nWHERE NOT EXISTS (SELECT 1 FROM DANGKY dk WHERE dk.MaMH = mh.MaMH);"
       };
       document.getElementById('sqlInput').value = samples[n];
-      runSqlQuery();
-    }
+      window.runSqlQuery();
+    };
 
-    function runSqlQuery() {
+    window.runSqlQuery = function() {
       const out = document.getElementById('sqlOutput');
       if (!sqlDb) { out.innerHTML = '<div class="text-sm text-amber-700">SQL Engine đang tải, vui lòng thử lại sau 2 giây...</div>'; return; }
       const q = document.getElementById('sqlInput').value;
       try {
         const res = sqlDb.exec(q);
         if (!res.length) {
-          out.innerHTML = '<div class="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm">✓ Câu lệnh đã thực thi thành công (không có dòng trả về).</div>';
+          out.innerHTML = '<div class="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm">✓ Câu lệnh đã thực thi thành công!</div>';
           return;
         }
         out.innerHTML = res.map(t => `
           <table class="prose-table w-full border border-slate-200 rounded-xl overflow-hidden mt-2">
             <thead><tr>${t.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead>
-            <tbody>${t.values.map(r => `<tr>${r.map(v => `<td>${v ?? 'NULL'}</td>`).join('')}</tr>`).join('')}</tbody>
+            <tbody>${t.values.map(r => `<tr>${r.map(v => `<td>${v ?? '<span class="text-red-500 font-mono">NULL</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
           </table>
         `).join('');
       } catch (err) {
         out.innerHTML = `<div class="p-3 rounded-lg bg-red-50 text-red-700 text-sm font-mono">Lỗi SQL: ${err.message}</div>`;
       }
-    }
+    };
 
-    initSqlPlayground(false);
+    window.initSqlPlayground(false);
   </script>
   <script src="interactive.js"></script>
+  <script src="interactive_ch2_5.js"></script>
 </body>
 </html>
