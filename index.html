@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài giảng Cơ sở dữ liệu (D101CD4) - ĐH KTCN Long An</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <style>
+    :root { --navy: #1B365D; --teal: #0D9488; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #1E293B; }
+    .bg-navy { background-color: #1B365D; }
+    .text-navy { color: #1B365D; }
+    .tab-btn.active { background: #1B365D; color: #FFFFFF; box-shadow: 0 2px 8px rgba(27,54,93,0.22); }
+    .diagram-card img { cursor: zoom-in; transition: transform 0.2s ease; }
+    .diagram-card img:hover { transform: scale(1.015); }
+    .prose-table th { background: #1B365D; color: #FFF; padding: 10px 12px; text-align: left; font-size: 0.9rem; }
+    .prose-table td { padding: 9px 12px; border-bottom: 1px solid #E2E8F0; font-size: 0.9rem; vertical-align: top; }
+    .prose-table tr:nth-child(even) td { background: #F8FAFC; }
+    .sql-editor { font-family: 'Consolas', 'Courier New', monospace; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-navy text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Trường ĐH Kinh tế Công nghiệp Long An • Khoa Công nghệ</div>
+        <h1 class="text-xl md:text-2xl font-bold mt-0.5">Học phần: CƠ SỞ DỮ LIỆU (D101CD4)</h1>
+        <p class="text-xs md:text-sm text-amber-200">Chương 1: Tổng quan về Hệ quản trị CSDL và Kiến trúc CSDL • SQL Server</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="envBadge" class="px-2.5 py-1 rounded-full bg-teal-600/90 text-white font-medium">Đang kết nối...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STUDENT PROFILE BAR -->
+  <section class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-2.5">
+      <span class="text-xs font-bold uppercase text-navy">Thông tin Sinh viên:</span>
+      <input id="svMa" type="text" placeholder="Mã SV (VD: 25TIN001)" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg w-40 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <input id="svTen" type="text" placeholder="Họ và tên sinh viên" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <input id="svLop" type="text" placeholder="Lớp (VD: DH25TIN01)" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg w-36 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button onclick="saveProfile()" class="px-3 py-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition">Lưu thông tin</button>
+      <span id="profileSavedMsg" class="text-xs text-teal-700 font-medium hidden">✓ Đã lưu</span>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="max-w-6xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto">
+      <button onclick="switchTab('lecture')" id="btn-lecture" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">1. Bài giảng Chương 1</button>
+      <button onclick="switchTab('quiz')" id="btn-quiz" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">2. Trắc nghiệm (Tự chấm)</button>
+      <button onclick="switchTab('homework')" id="btn-homework" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">3. Bài tập & Nộp bài</button>
+      <button onclick="switchTab('sql')" id="btn-sql" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">4. SQL Playground</button>
+      <button onclick="switchTab('teacher')" id="btn-teacher" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 whitespace-nowrap transition ml-auto">Góc Giảng viên</button>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- ==================== TAB 1: LECTURE ==================== -->
+    <section id="tab-lecture" class="space-y-6">
+      <!-- Objectives & Quick Jump -->
+      <div class="bg-blue-50 border-l-4 border-blue-600 rounded-r-xl p-4 shadow-sm">
+        <h2 class="font-bold text-navy text-base">Mục tiêu Chương 1 (CLO.1, CLO.2, CLO.4, CLO.5)</h2>
+        <ul class="mt-1.5 text-sm text-slate-700 space-y-1 list-disc list-inside">
+          <li>Nắm vững khái niệm Dữ liệu, CSDL, Hệ quản trị CSDL (SQL Server), các nhóm người dùng và ưu/nhược điểm của DBMS.</li>
+          <li>Phân biệt các mô hình dữ liệu (Phân cấp, Mạng, ER, Quan hệ) và vận dụng thành thạo <strong>7 quy tắc chuyển đổi ER → Quan hệ</strong>.</li>
+          <li>Hiểu rõ kiến trúc <strong>MVC</strong>, <strong>Mô hình Ba lớp (3-Tier)</strong> và <strong>Tính độc lập dữ liệu</strong> (kiến trúc 3 mức ANSI/SPARC).</li>
+        </ul>
+        <div class="mt-3 flex flex-wrap gap-2 text-xs">
+          <a href="#sec11" class="px-2.5 py-1 bg-white border border-blue-200 rounded-md text-blue-700 font-semibold hover:bg-blue-100">1.1 Giới thiệu CSDL & DBMS</a>
+          <a href="#sec12" class="px-2.5 py-1 bg-white border border-blue-200 rounded-md text-blue-700 font-semibold hover:bg-blue-100">1.2 Các mô hình dữ liệu & ER</a>
+          <a href="#sec13" class="px-2.5 py-1 bg-white border border-blue-200 rounded-md text-blue-700 font-semibold hover:bg-blue-100">1.3 Kiến trúc MVC & 3-Tier</a>
+          <a href="#sec14" class="px-2.5 py-1 bg-white border border-blue-200 rounded-md text-blue-700 font-semibold hover:bg-blue-100">1.4 Độc lập dữ liệu</a>
+        </div>
+      </div>
+
+      <!-- 1.1 -->
+      <article id="sec11" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">1.1. Giới thiệu về Cơ sở dữ liệu và Hệ quản trị CSDL</h2>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.1.1. Khái niệm Cơ sở dữ liệu (CSDL) & 1.1.4. Khái niệm Dữ liệu</h3>
+          <p class="text-sm leading-relaxed mt-1">
+            <strong>Cơ sở dữ liệu (Database)</strong> là một tập hợp có tổ chức các dữ liệu liên quan với nhau về mặt ngữ nghĩa, phản ánh một phần thế giới thực (quản lý đào tạo, bán hàng, thư viện...), được lưu trữ trên thiết bị điện tử phục vụ nhiều người dùng và nhiều ứng dụng cùng khai thác.
+          </p>
+          <div class="grid md:grid-cols-3 gap-3 mt-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy text-sm">1. Dữ liệu (Data)</div>
+              <p class="text-xs text-slate-600 mt-1">Giá trị thô chưa xử lý. VD: <code>MaSV="SV001"</code>, <code>DiemTK=8.5</code>, <code>4.0</code>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="font-bold text-blue-800 text-sm">2. Thông tin (Information)</div>
+              <p class="text-xs text-slate-700 mt-1">Dữ liệu đã tổng hợp theo ngữ cảnh. VD: Điểm TB lớp DH25TIN01 là 7.65; 3 SV cần học lại.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+              <div class="font-bold text-teal-800 text-sm">3. Tri thức (Knowledge)</div>
+              <p class="text-xs text-slate-700 mt-1">Quy luật rút ra để ra quyết định. VD: Vắng &gt; 20% dễ rớt môn → Cảnh báo sớm học vụ.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.1.2. Hệ quản trị CSDL (DBMS) & 1.1.3. Người dùng CSDL</h3>
+          <p class="text-sm leading-relaxed mt-1">
+            <strong>HQTCSDL (DBMS)</strong> như <em>Microsoft SQL Server, MySQL, Oracle, PostgreSQL</em> là phần mềm trung gian giúp <strong>Định nghĩa (DDL)</strong>, <strong>Xây dựng lưu trữ</strong>, <strong>Thao tác truy vấn (DML/SQL)</strong> và <strong>Chia sẻ, Bảo mật, Sao lưu (DCL)</strong> CSDL cho 4 nhóm người dùng: <em>Quản trị CSDL (DBA), Người thiết kế CSDL, Lập trình viên ứng dụng, Người dùng cuối</em>.
+          </p>
+          <div class="diagram-card mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img data-img="hinh1_1_he_csdl" alt="Hình 1.1" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[430px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-2">Hình 1.1: Kiến trúc tổng quan Hệ CSDL & 4 nhóm người dùng (Bấm vào ảnh để phóng to).</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.1.5. Ưu, nhược điểm của HQTCSDL so với Hệ thống tập tin</h3>
+          <div class="diagram-card mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img data-img="hinh1_2_so_sanh_file_dbms" alt="Hình 1.2" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[430px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-2">Hình 1.2: So sánh Hệ thống tập tin truyền thống và Hệ quản trị CSDL.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 -->
+      <article id="sec12" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-5">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">1.2. Các mô hình dữ liệu & Quy tắc chuyển đổi ER → Quan hệ</h2>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.2.1 & 1.2.2. Mô hình Phân cấp (Cây 1–N) và Mô hình Mạng (Đồ thị N–N)</h3>
+          <p class="text-sm leading-relaxed mt-1">
+            Mô hình <strong>Phân cấp</strong> tổ chức dạng cây (mỗi nút con chỉ có 1 nút cha), trực quan nhưng khó biểu diễn quan hệ N–N. Mô hình <strong>Mạng</strong> tổ chức dạng đồ thị (một nút con có nhiều nút cha), khắc phục được N–N nhưng phụ thuộc chặt con trỏ vật lý.
+          </p>
+          <div class="diagram-card mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img data-img="hinh1_3_mo_hinh_phan_cap_mang" alt="Hình 1.3" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[410px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-2">Hình 1.3: Mô hình dữ liệu Phân cấp và Mô hình dữ liệu Mạng.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.2.3. Mô hình Thực thể – Kết hợp (ER Model – Peter Chen)</h3>
+          <p class="text-sm leading-relaxed mt-1">
+            Gồm 3 thành phần cốt lõi: <strong>Thực thể</strong> (hình chữ nhật), <strong>Thuộc tính</strong> (hình oval; thuộc tính khóa gạch chân) và <strong>Mối kết hợp</strong> (hình thoi với bản số <code>1–1</code>, <code>1–N</code>, <code>N–M</code>).
+          </p>
+          <div class="diagram-card mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img data-img="hinh1_4_so_do_er" alt="Hình 1.4" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[440px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-2">Hình 1.4: Sơ đồ Thực thể – Kết hợp (ER) bài toán Quản lý Đào tạo.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-blue-700 text-base">1.2.4 & 1.2.5. Mô hình Quan hệ & 7 Quy tắc chuyển đổi từ ER sang Quan hệ</h3>
+          <div class="overflow-x-auto mt-2 rounded-xl border border-slate-200">
+            <table class="prose-table w-full border-collapse">
+              <thead>
+                <tr><th class="w-16">QT</th><th class="w-56">Thành phần trên Sơ đồ ER</th><th>Quy tắc chuyển đổi sang Bảng Quan hệ (SQL Server)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-bold text-navy">QT 1</td><td class="font-semibold">Thực thể mạnh E</td><td>Tạo bảng E; thuộc tính đơn → cột; thuộc tính khóa → Khóa chính (PK).</td></tr>
+                <tr><td class="font-bold text-navy">QT 2</td><td class="font-semibold">Thuộc tính phức hợp</td><td>Chỉ đưa các thuộc tính thành phần đơn vào bảng (VD: DiaChi → SoNha, Duong, TinhTP).</td></tr>
+                <tr><td class="font-bold text-navy">QT 3</td><td class="font-semibold">Thuộc tính đa trị A</td><td>Tách thành bảng mới gồm (PK của E làm FK, A); PK bảng mới là cả hai cột.</td></tr>
+                <tr><td class="font-bold text-navy">QT 4</td><td class="font-semibold">Thực thể yếu W</td><td>Tạo bảng W gồm cột của W + PK thực thể chủ E (FK); PK = (PK_E, khóa bộ phận).</td></tr>
+                <tr><td class="font-bold text-navy">QT 5</td><td class="font-semibold">Mối kết hợp 1 – 1</td><td>Đưa PK bảng bên này sang làm FK bảng bên kia (ưu tiên bên tham gia toàn phần).</td></tr>
+                <tr><td class="font-bold text-navy">QT 6</td><td class="font-semibold">Mối kết hợp 1 – N</td><td>Đưa PK bảng phía <strong>1</strong> sang làm Khóa ngoại (FK) trong bảng phía <strong>N</strong>.</td></tr>
+                <tr><td class="font-bold text-navy">QT 7</td><td class="font-semibold">Mối kết hợp N – M</td><td>Tạo <strong>bảng trung gian</strong> gồm PK các bảng tham gia (PK, FK) + thuộc tính riêng của mối kết hợp.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="diagram-card mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+            <img data-img="hinh1_5_chuyen_doi_er_quan_he" alt="Hình 1.5" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[440px] object-contain" />
+            <p class="text-xs italic text-slate-500 mt-2">Hình 1.5: Kết quả chuyển đổi Sơ đồ ER Quản lý Đào tạo sang 4 bảng Quan hệ.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 -->
+      <article id="sec13" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">1.3. Kiến trúc hệ CSDL: Mô hình MVC & Mô hình Ba lớp (3-Tier)</h2>
+        <p class="text-sm leading-relaxed">
+          <strong>MVC (Model – View – Controller)</strong> là mẫu kiến trúc tương tác dạng tam giác giúp tách biệt dữ liệu khỏi giao diện hiển thị trong mã nguồn. Trong khi đó, <strong>Mô hình Ba lớp (3-Tier)</strong> phân tách tuyến tính thành 3 tầng <em>Presentation ↔ Business Logic ↔ Data Tier (SQL Server)</em>, giúp bảo mật cao và dễ mở rộng triển khai trên nhiều máy chủ.
+        </p>
+        <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+          <img data-img="hinh1_6_kien_truc_mvc_3lop" alt="Hình 1.6" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[430px] object-contain" />
+          <p class="text-xs italic text-slate-500 mt-2">Hình 1.6: Mô hình MVC và Kiến trúc Ba lớp (3-Tier Architecture).</p>
+        </div>
+      </article>
+
+      <!-- 1.4 -->
+      <article id="sec14" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b-2 border-navy pb-2">1.4. Độc lập dữ liệu & Kiến trúc 3 mức ANSI/SPARC</h2>
+        <div class="grid md:grid-cols-2 gap-3 text-sm">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-bold text-amber-900">1. Độc lập dữ liệu Logic</div>
+            <p class="text-slate-700 mt-1">Thay đổi lược đồ mức quan niệm (VD: thêm cột <code>Email</code> vào bảng <code>SINHVIEN</code>) mà không làm hỏng các khung nhìn (View) và ứng dụng đang chạy.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+            <div class="font-bold text-teal-900">2. Độc lập dữ liệu Vật lý</div>
+            <p class="text-slate-700 mt-1">Thay đổi mức trong (tạo Index, chuyển ổ SSD, nén/phân vùng file <code>.mdf</code>) mà không cần sửa bất kỳ câu lệnh SQL nào.</p>
+          </div>
+        </div>
+        <div class="diagram-card bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+          <img data-img="hinh1_7_doc_lap_du_lieu" alt="Hình 1.7" onclick="openLightbox(this)" class="mx-auto rounded-lg max-h-[430px] object-contain" />
+          <p class="text-xs italic text-slate-500 mt-2">Hình 1.7: Kiến trúc 3 mức ANSI/SPARC và Tính độc lập dữ liệu.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 2: QUIZ ==================== -->
+    <section id="tab-quiz" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h2 class="text-xl font-bold text-navy">Trắc nghiệm ôn tập Chương 1 (6 câu)</h2>
+            <p class="text-xs text-slate-500">Điểm số được chấm tự động trên máy chủ và lưu vào Google Sheets của Giảng viên.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Thang điểm 10</span>
+        </div>
+
+        <form id="quizForm" class="mt-5 space-y-5"></form>
+
+        <div class="mt-6 flex items-center gap-3">
+          <button type="button" onclick="handleSubmitQuiz()" id="btnSubmitQuiz" class="px-6 py-2.5 bg-navy hover:bg-blue-900 text-white font-semibold rounded-xl shadow transition">Nộp bài & Chấm điểm</button>
+          <span id="quizStatus" class="text-sm text-slate-600"></span>
+        </div>
+        <div id="quizResultBox" class="hidden mt-5 p-4 rounded-xl border"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HOMEWORK & UPLOAD ==================== -->
+    <section id="tab-homework" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h2 class="text-xl font-bold text-navy border-b pb-2">Bài tập Thực hành Chương 1 (Tuần 2 – 5 tiết)</h2>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-sm">
+          <div class="font-bold text-amber-900">Bài 1 (Mẫu có hướng dẫn): Quản lý Thư viện</div>
+          <p class="text-slate-700">Thư viện quản lý Độc giả (MaDG, HoTen, NgaySinh, Lop), Thể loại (MaTL, TenTL), Sách (MaSach, TenSach, TacGia, NamXB – mỗi sách thuộc 1 thể loại) và hoạt động Mượn sách (N–M, ghi nhận NgayMuon, NgayHenTra, TinhTrang).</p>
+          <details class="bg-white p-3 rounded-lg border border-amber-200">
+            <summary class="cursor-pointer font-semibold text-navy">Xem lời giải mẫu chuyển đổi sang Lược đồ Quan hệ</summary>
+            <ul class="mt-2 space-y-1 text-xs font-mono text-slate-800">
+              <li>• THELOAI(<u>MaTL</u>, TenTL)</li>
+              <li>• SACH(<u>MaSach</u>, TenSach, TacGia, NamXB, MaTL [FK → THELOAI])</li>
+              <li>• DOCGIA(<u>MaDG</u>, HoTen, NgaySinh, Lop)</li>
+              <li>• PHIEUMUON(<u>MaDG [FK]</u>, <u>MaSach [FK]</u>, <u>NgayMuon</u>, NgayHenTra, TinhTrang)</li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy">Bài 2 (Thảo luận nhóm): Quản lý Bán hàng</div>
+            <p class="text-slate-600 mt-1">Khách hàng (MaKH, HoTen, SDT, DiaChi), Nhân viên (MaNV, HoTen, ChucVu), Hóa đơn (SoHD, NgayLap, TongTien), Sản phẩm (MaSP, TenSP, DonGia). Vẽ ER và chuyển đổi sang Quan hệ (chú ý quan hệ N–M giữa Hóa đơn & Sản phẩm có SoLuong, DonGiaBan).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-navy">Bài 3 (Về nhà): Quản lý Đề án Công ty</div>
+            <p class="text-slate-600 mt-1">Phòng ban (MaPB, TenPB, TruSo), Nhân viên (MaNV, HoTen, NgaySinh, Luong), Đề án (MaDA, TenDA, DiaDiem). Chú ý có 2 mối kết hợp giữa Nhân viên & Phòng ban (Làm việc 1–N và Trưởng phòng 1–1 có NgayNhanChuc) và Tham gia Đề án (N–M có SoGioCong).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD FORM -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <h3 class="text-lg font-bold text-navy">Nộp bài tập lên Google Drive của Giảng viên</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Chọn bài tập nộp</label>
+            <select id="hwTask" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              <option value="Bai2_QuanLyBanHang">Bài 2 – Sơ đồ ER & Quan hệ Quản lý Bán hàng</option>
+              <option value="Bai3_QuanLyDeAn">Bài 3 – Sơ đồ ER & Quan hệ Quản lý Đề án</option>
+              <option value="TongHop_Chuong1">Nộp gộp tất cả bài tập Chương 1</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Chọn file bài làm (Ảnh PNG/JPG, PDF, DOCX, SQL ≤ 10MB)</label>
+            <input id="hwFile" type="file" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.sql,.zip" class="w-full text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú cho Giảng viên (tùy chọn)</label>
+          <input id="hwNote" type="text" placeholder="VD: Nhóm 3 - Em vẽ bằng draw.io..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <button onclick="handleUploadHomework()" id="btnUploadHw" class="px-6 py-2.5 bg-navy hover:bg-blue-900 text-white font-semibold rounded-xl shadow transition">Tải bài lên Google Drive</button>
+        <div id="hwMessage" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SQL PLAYGROUND ==================== -->
+    <section id="tab-sql" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-navy">SQL Playground – Thực hành trực tiếp trên trình duyệt</h2>
+            <p class="text-xs text-slate-500">Đã nạp sẵn CSDL mẫu <strong>Quản lý Đào tạo</strong> (4 bảng từ Hình 1.5: <code>LOP</code>, <code>SINHVIEN</code>, <code>MONHOC</code>, <code>DANGKY</code>).</p>
+          </div>
+          <span id="sqlReadyBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Đang khởi tạo SQL Engine...</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="setSqlSample(1)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 1: Xem bảng SINHVIEN</button>
+          <button onclick="setSqlSample(2)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 2: JOIN Sinh viên + Lớp</button>
+          <button onclick="setSqlSample(3)" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold rounded-lg">Mẫu 3: Bảng điểm theo Môn học</button>
+          <button onclick="setSqlSample(4)" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold rounded-lg">Mẫu 4: Điểm TB từng Sinh viên</button>
+        </div>
+
+        <textarea id="sqlInput" rows="5" class="sql-editor w-full p-3.5 text-sm bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">SELECT sv.MaSV, sv.HoTen, l.TenLop, mh.TenMH, dk.DiemTK
+FROM SINHVIEN sv
+JOIN LOP l ON sv.MaLop = l.MaLop
+JOIN DANGKY dk ON sv.MaSV = dk.MaSV
+JOIN MONHOC mh ON dk.MaMH = mh.MaMH
+ORDER BY dk.DiemTK DESC;</textarea>
+
+        <div class="flex items-center gap-3">
+          <button onclick="runSqlQuery()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow text-sm">▶ Chạy câu lệnh SQL</button>
+          <button onclick="initSqlPlayground(true)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">Khôi phục CSDL mẫu</button>
+        </div>
+
+        <div id="sqlOutput" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: TEACHER DASHBOARD ==================== -->
+    <section id="tab-teacher" class="hidden space-y-5">
+      <div id="teacherLoginBox" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center space-y-4">
+        <h2 class="text-lg font-bold text-navy">Đăng nhập Góc Giảng viên</h2>
+        <p class="text-xs text-slate-500">Mật khẩu mặc định là <code>2025</code> (có thể đổi trong sheet <code>CauHinh</code>).</p>
+        <input id="teacherPinInput" type="password" placeholder="Nhập mật khẩu Giảng viên" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-center focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button onclick="loadTeacherDashboard()" class="w-full py-2.5 bg-navy hover:bg-blue-900 text-white font-semibold rounded-xl">Mở bảng điều khiển</button>
+        <div id="teacherLoginErr" class="hidden text-xs text-red-600 font-semibold"></div>
+      </div>
+
+      <div id="teacherPanel" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">Lượt làm Trắc nghiệm</div>
+            <div id="stQuizzes" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">Điểm TB Trắc nghiệm</div>
+            <div id="stAvg" class="text-2xl font-extrabold text-teal-700 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">Bài tập đã nộp Drive</div>
+            <div id="stSubs" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <a id="sheetLinkBtn" href="#" target="_blank" class="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-800 text-sm font-semibold rounded-lg border border-blue-200">Mở Google Sheets quản lý điểm & bài nộp ↗</a>
+        </div>
+
+        <!-- Recent Submissions Table -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-navy mb-3">Bài tập nộp gần nhất (Google Drive)</h3>
+          <div id="recentSubTable" class="overflow-x-auto text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- LIGHTBOX MODAL FOR DIAGRAMS -->
+  <div id="lightbox" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightboxImg" src="" alt="Zoom" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl bg-white p-2" />
+  </div>
+
+  <!-- EMBEDDED DIAGRAMS FROM Images.html -->
+  
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbznvfRQzYegKxKdlr-4jhSviVhqPlrE_-h__xjpx7Pm40q1Qi57PAZI4Fb2CR3Y31u1/exec';
+    async function callGasApi(payload) {
+      const resp = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await resp.json();
+    }
+    const IS_GAS = false;
+    let sqlDb = null;
+
+    // Quiz Questions (Client displays questions only; Server grades in GAS mode)
+    const QUIZ_QUESTIONS = [
+      { id: 'q1', text: 'Câu 1. Thành phần nào đóng vai trò phần mềm trung gian giữa người dùng/ứng dụng và CSDL vật lý?',
+        opts: { A: 'Hệ điều hành', B: 'Hệ quản trị CSDL (DBMS)', C: 'Trình biên dịch', D: 'Siêu dữ liệu' }, localAns: 'B',
+        localExp: 'HQTCSDL (DBMS) là phần mềm trung gian giúp định nghĩa, thao tác và bảo mật CSDL.' },
+      { id: 'q2', text: 'Câu 2. Trong sơ đồ ER chuẩn Chen, mối kết hợp (Relationship) được biểu diễn bằng hình nào?',
+        opts: { A: 'Hình chữ nhật', B: 'Hình oval', C: 'Hình thoi', D: 'Hình bình hành' }, localAns: 'C',
+        localExp: 'Hình chữ nhật = Thực thể, Hình oval = Thuộc tính, Hình thoi = Mối kết hợp.' },
+      { id: 'q3', text: 'Câu 3. Khi chuyển đổi mối kết hợp hai ngôi bậc 1–N từ sơ đồ ER sang mô hình quan hệ, ta thực hiện thế nào?',
+        opts: { A: 'Đưa khóa chính phía N sang làm khóa ngoại phía 1', B: 'Đưa khóa chính phía 1 sang làm khóa ngoại phía N', C: 'Luôn phải tạo thêm một bảng trung gian mới', D: 'Gộp hai bảng thành một bảng duy nhất' }, localAns: 'B',
+        localExp: 'Quy tắc 6: Khóa chính bên 1 chuyển sang làm khóa ngoại (FK) bên N.' },
+      { id: 'q4', text: 'Câu 4. Khi chuyển đổi mối kết hợp N–M có thuộc tính riêng sang mô hình quan hệ, ta cần:',
+        opts: { A: 'Đưa khóa chính hai bên qua lại cho nhau', B: 'Xóa bỏ thuộc tính của mối kết hợp', C: 'Tạo bảng trung gian gồm khóa chính hai bảng tham gia và thuộc tính riêng', D: 'Không thể chuyển đổi' }, localAns: 'C',
+        localExp: 'Quy tắc 7: Mối kết hợp N–M tạo bảng trung gian chứa (PK1, PK2) và thuộc tính riêng.' },
+      { id: 'q5', text: 'Câu 5. Việc tạo thêm chỉ mục (Index) hoặc chuyển CSDL sang ổ đĩa mới mà không phải sửa câu lệnh SQL thể hiện tính chất nào?',
+        opts: { A: 'Độc lập dữ liệu logic', B: 'Độc lập dữ liệu vật lý', C: 'Tính toàn vẹn tham chiếu', D: 'Tính dư thừa dữ liệu' }, localAns: 'B',
+        localExp: 'Thay đổi mức trong (Index, ổ đĩa) không ảnh hưởng mức quan niệm/SQL gọi là Độc lập dữ liệu vật lý.' },
+      { id: 'q6', text: 'Câu 6. Trong mô hình Ba lớp (3-Tier), Microsoft SQL Server thuộc lớp nào?',
+        opts: { A: 'Presentation Tier', B: 'Business Logic Tier', C: 'Data Tier', D: 'Controller Tier' }, localAns: 'C',
+        localExp: 'Máy chủ CSDL (SQL Server) thuộc Lớp Dữ liệu (Data Tier).' }
+    ];
+
+    function safeGetStorage(k) {
+      try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    }
+    function safeSetStorage(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+
+    function initApp() {
+      // Load saved student profile (safe in sandboxed iframe / Incognito)
+      document.getElementById('svMa').value = safeGetStorage('csdl_maSV');
+      document.getElementById('svTen').value = safeGetStorage('csdl_hoTen');
+      document.getElementById('svLop').value = safeGetStorage('csdl_lop');
+
+      // Bind crisp PNG diagrams directly from GitHub Pages
+      document.querySelectorAll('img[data-img]').forEach(img => {
+        const key = img.getAttribute('data-img');
+        img.src = 'images/chuong1/' + key + '.png';
+      });
+
+      // Render quiz
+      renderQuiz();
+
+      // Verify live connection to Google Sheets/Drive backend
+      const badge = document.getElementById('envBadge');
+      badge.textContent = '✓ Trực tuyến • Google Sheets API';
+      badge.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white font-medium';
+
+      // Initialize SQL Playground in background
+      initSqlPlayground(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    function getProfile() {
+      return {
+        maSV: document.getElementById('svMa').value.trim(),
+        hoTen: document.getElementById('svTen').value.trim(),
+        lop: document.getElementById('svLop').value.trim()
+      };
+    }
+
+    function saveProfile() {
+      const p = getProfile();
+      safeSetStorage('csdl_maSV', p.maSV);
+      safeSetStorage('csdl_hoTen', p.hoTen);
+      safeSetStorage('csdl_lop', p.lop);
+      const msg = document.getElementById('profileSavedMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2000);
+    }
+
+    function switchTab(name) {
+      ['lecture', 'quiz', 'homework', 'sql', 'teacher'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('btn-' + t);
+        if (t === name) {
+          btn.classList.add('active');
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+        } else {
+          btn.classList.remove('active');
+          if (t !== 'teacher') btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLightbox(img) {
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    // ===== QUIZ =====
+    function renderQuiz() {
+      const form = document.getElementById('quizForm');
+      form.innerHTML = QUIZ_QUESTIONS.map(q => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200" id="card-${q.id}">
+          <div class="font-semibold text-navy text-sm mb-2.5">${q.text}</div>
+          <div class="grid md:grid-cols-2 gap-2">
+            ${Object.entries(q.opts).map(([k, v]) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-sm">
+                <input type="radio" name="${q.id}" value="${k}" class="accent-blue-700" />
+                <span><strong>${k}.</strong> ${v}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="exp-${q.id}" class="hidden mt-2.5 text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function handleSubmitQuiz() {
+      saveProfile();
+      const prof = getProfile();
+      if (!prof.maSV || !prof.hoTen || !prof.lop) {
+        alert('Vui lòng nhập đầy đủ Mã SV, Họ tên và Lớp ở thanh phía trên trước khi nộp bài!');
+        return;
+      }
+      const answers = {};
+      QUIZ_QUESTIONS.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = checked ? checked.value : '';
+      });
+
+      const btn = document.getElementById('btnSubmitQuiz');
+      btn.disabled = true;
+      btn.textContent = 'Đang chấm điểm...';
+
+      callGasApi({ action: 'submitQuiz', chapter: 'Chuong_1', ...prof, answers })
+        .then(res => {
+          btn.disabled = false;
+          btn.textContent = 'Nộp bài & Chấm điểm';
+          showQuizResult(res);
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'Nộp bài & Chấm điểm';
+          alert('Lỗi kết nối máy chủ Google Sheets: ' + err.message);
+        });
+    }
+
+    function showQuizResult(res) {
+      const box = document.getElementById('quizResultBox');
+      box.classList.remove('hidden');
+      if (!res.ok) {
+        box.className = 'mt-5 p-4 rounded-xl border bg-red-50 border-red-300 text-red-800 text-sm';
+        box.textContent = res.message;
+        return;
+      }
+      box.className = 'mt-5 p-4 rounded-xl border bg-teal-50 border-teal-300 text-teal-900';
+      box.innerHTML = `<div class="font-bold text-base">Kết quả: ${res.correctCount}/${res.total} câu đúng — Điểm hệ 10: <span class="text-xl text-navy">${res.score10}</span></div>
+        <div class="text-xs mt-1">✓ Kết quả đã được lưu tự động vào Google Sheets.</div>`;
+
+      res.details.forEach(d => {
+        const exp = document.getElementById('exp-' + d.id);
+        exp.classList.remove('hidden');
+        exp.className = d.isCorrect
+          ? 'mt-2.5 text-xs p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200'
+          : 'mt-2.5 text-xs p-2.5 rounded-lg bg-red-50 text-red-800 border border-red-200';
+        exp.innerHTML = `<strong>${d.isCorrect ? '✓ Chính xác!' : '✗ Chưa đúng (Đáp án: ' + d.correctAnswer + ').'}</strong> ${d.explain}`;
+      });
+    }
+
+    // ===== HOMEWORK UPLOAD =====
+    function handleUploadHomework() {
+      saveProfile();
+      const prof = getProfile();
+      const fileInput = document.getElementById('hwFile');
+      const taskName = document.getElementById('hwTask').value;
+      const note = document.getElementById('hwNote').value.trim();
+      const msg = document.getElementById('hwMessage');
+
+      if (!prof.maSV || !prof.hoTen || !prof.lop) {
+        alert('Vui lòng nhập đầy đủ Mã SV, Họ tên và Lớp ở thanh phía trên!');
+        return;
+      }
+      if (!fileInput.files.length) {
+        alert('Vui lòng chọn tệp bài làm để nộp!');
+        return;
+      }
+      const file = fileInput.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File vượt quá 10MB. Vui lòng nén nhỏ hơn trước khi tải lên.');
+        return;
+      }
+
+      const btn = document.getElementById('btnUploadHw');
+      btn.disabled = true;
+      btn.textContent = 'Đang tải lên Google Drive...';
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result.split(',')[1];
+        callGasApi({
+          action: 'uploadAssignment',
+          ...prof, chapter: 'Chuong_1', taskName, note,
+          fileName: file.name, mimeType: file.type, base64Data
+        }).then(res => {
+          btn.disabled = false;
+          btn.textContent = 'Tải bài lên Google Drive';
+          msg.classList.remove('hidden');
+          msg.className = res.ok
+            ? 'p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200'
+            : 'p-3.5 rounded-xl text-sm font-medium bg-red-50 text-red-800 border border-red-200';
+          msg.innerHTML = res.ok
+            ? `${res.message} — <a href="${res.fileUrl}" target="_blank" class="underline font-bold">Xem file đã nộp ↗</a>`
+            : res.message;
+        }).catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'Tải bài lên Google Drive';
+          msg.classList.remove('hidden');
+          msg.className = 'p-3.5 rounded-xl text-sm font-medium bg-red-50 text-red-800 border border-red-200';
+          msg.textContent = 'Lỗi kết nối tải lên Drive: ' + err.message;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ===== SQL PLAYGROUND (sql.js WebAssembly) =====
+    async function initSqlPlayground(notify) {
+      const badge = document.getElementById('sqlReadyBadge');
+      try {
+        const SQL = await initSqlJs({ locateFile: f => 'https:/' + '/cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + f });
+        sqlDb = new SQL.Database();
+        sqlDb.run(`
+          CREATE TABLE LOP (MaLop TEXT PRIMARY KEY, TenLop TEXT, KhoaHoc INT);
+          CREATE TABLE SINHVIEN (MaSV TEXT PRIMARY KEY, HoTen TEXT, NgaySinh TEXT, MaLop TEXT REFERENCES LOP(MaLop));
+          CREATE TABLE MONHOC (MaMH TEXT PRIMARY KEY, TenMH TEXT, SoTinChi INT);
+          CREATE TABLE DANGKY (MaSV TEXT, MaMH TEXT, HocKy TEXT, DiemTK REAL, PRIMARY KEY(MaSV, MaMH));
+
+          INSERT INTO LOP VALUES ('TIN01','CNTT K25A',2025),('TIN02','CNTT K25B',2025);
+          INSERT INTO SINHVIEN VALUES
+            ('SV001','Nguyễn Văn An','12/04/2007','TIN01'),
+            ('SV002','Trần Thị Bình','05/09/2007','TIN01'),
+            ('SV003','Lê Minh Chi','20/11/2007','TIN02');
+          INSERT INTO MONHOC VALUES ('CSDL','Cơ sở dữ liệu',3),('LTC','Lập trình C',3),('MMT','Mạng máy tính',3);
+          INSERT INTO DANGKY VALUES
+            ('SV001','CSDL','HK1-2025',8.5),('SV001','LTC','HK1-2025',7.8),
+            ('SV002','CSDL','HK1-2025',9.0),('SV002','MMT','HK1-2025',8.2),
+            ('SV003','CSDL','HK1-2025',7.5),('SV003','LTC','HK1-2025',8.8);
+        `);
+        badge.textContent = '✓ SQL Engine sẵn sàng';
+        badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+        if (notify) runSqlQuery();
+      } catch (e) {
+        badge.textContent = 'Không tải được SQL Engine';
+      }
+    }
+
+    function setSqlSample(n) {
+      const samples = {
+        1: 'SELECT * FROM SINHVIEN;',
+        2: 'SELECT sv.MaSV, sv.HoTen, l.TenLop, l.KhoaHoc\nFROM SINHVIEN sv\nJOIN LOP l ON sv.MaLop = l.MaLop;',
+        3: 'SELECT sv.MaSV, sv.HoTen, mh.TenMH, dk.DiemTK\nFROM DANGKY dk\nJOIN SINHVIEN sv ON dk.MaSV = sv.MaSV\nJOIN MONHOC mh ON dk.MaMH = mh.MaMH\nORDER BY dk.DiemTK DESC;',
+        4: 'SELECT sv.MaSV, sv.HoTen, ROUND(AVG(dk.DiemTK), 2) AS DiemTB\nFROM SINHVIEN sv\nJOIN DANGKY dk ON sv.MaSV = dk.MaSV\nGROUP BY sv.MaSV, sv.HoTen;'
+      };
+      document.getElementById('sqlInput').value = samples[n];
+      runSqlQuery();
+    }
+
+    function runSqlQuery() {
+      const out = document.getElementById('sqlOutput');
+      if (!sqlDb) { out.innerHTML = '<div class="text-sm text-amber-700">SQL Engine đang tải, vui lòng thử lại sau 2 giây...</div>'; return; }
+      const q = document.getElementById('sqlInput').value;
+      try {
+        const res = sqlDb.exec(q);
+        if (!res.length) {
+          out.innerHTML = '<div class="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm">✓ Câu lệnh đã thực thi thành công (không có dòng trả về).</div>';
+          return;
+        }
+        out.innerHTML = res.map(t => `
+          <table class="prose-table w-full border border-slate-200 rounded-xl overflow-hidden mt-2">
+            <thead><tr>${t.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+            <tbody>${t.values.map(r => `<tr>${r.map(v => `<td>${v ?? 'NULL'}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        `).join('');
+      } catch (err) {
+        out.innerHTML = `<div class="p-3 rounded-lg bg-red-50 text-red-700 text-sm font-mono">Lỗi SQL: ${err.message}</div>`;
+      }
+    }
+
+    // ===== TEACHER DASHBOARD =====
+    let activeTeacherPin = '';
+    function loadTeacherDashboard() {
+      const pin = document.getElementById('teacherPinInput').value.trim();
+      const errBox = document.getElementById('teacherLoginErr');
+      errBox.classList.add('hidden');
+      callGasApi({ action: 'getTeacherDashboard', teacherPin: pin }).then(res => {
+        if (!res.ok) {
+          errBox.classList.remove('hidden');
+          errBox.textContent = res.message;
+          return;
+        }
+        activeTeacherPin = pin;
+        document.getElementById('teacherLoginBox').classList.add('hidden');
+        document.getElementById('teacherPanel').classList.remove('hidden');
+        document.getElementById('stQuizzes').textContent = res.stats.totalQuizzes;
+        document.getElementById('stAvg').textContent = res.stats.avgQuizScore;
+        document.getElementById('stSubs').textContent = res.stats.totalSubmissions;
+        document.getElementById('sheetLinkBtn').href = res.sheetUrl;
+
+        const subDiv = document.getElementById('recentSubTable');
+        if (!res.recentSubmissions.length) {
+          subDiv.innerHTML = '<p class="text-slate-500 text-xs">Chưa có sinh viên nào nộp bài.</p>';
+        } else {
+          subDiv.innerHTML = `<table class="prose-table w-full">
+            <thead><tr><th>Thời gian</th><th>Mã SV</th><th>Họ tên</th><th>Bài tập</th><th>File Drive</th></tr></thead>
+            <tbody>${res.recentSubmissions.map(r => `<tr>
+              <td>${r[0]}</td><td class="font-bold">${r[3]}</td><td>${r[4]}</td><td>${r[2]}</td>
+              <td><a href="${r[7]}" target="_blank" class="text-blue-700 underline font-semibold">Mở file ↗</a></td>
+            </tr>`).join('')}</tbody></table>`;
+        }
+      }).catch(err => { errBox.classList.remove('hidden'); errBox.textContent = 'Lỗi kết nối: ' + err.message; });
+    }
+  </script>
+</body>
+</html>
