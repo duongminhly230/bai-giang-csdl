@@ -106,7 +106,7 @@
   // ==========================================================================
   const c2Presets = [
     { name: 'Ví dụ 1 (Cơ bản)', u: 'A,B,C,D,E', f: 'AB->C, C->D, D->E', x: 'AB' },
-    { name: 'Bài tập #2 Lớp 25TH2', u: 'A,B,C,D,E,G', f: 'AB->C, C->A, BC->D, ACD->B, D->EG, BE->C', x: 'BD' },
+    { name: 'Mẫu 2 (Nâng cao – 6 thuộc tính)', u: 'A,B,C,D,E,G', f: 'AB->C, C->A, BC->D, ACD->B, D->EG, BE->C', x: 'BD' },
     { name: 'Quản lý Đào tạo', u: 'M,H,L,K,P,D', f: 'M->HL, L->K, MP->D', x: 'MP' }
   ];
 

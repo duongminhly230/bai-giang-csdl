@@ -188,7 +188,7 @@
 
   function updateProgressBadge() {
     const b = document.getElementById('labProgressBadge');
-    if (b) b.textContent = `Đã hoàn thành: ${solvedSet.size} / 12 thử thách`;
+    if (b) b.textContent = `Đã hoàn thành: ${solvedSet.size} / 11 thử thách`;
   }
 
   // --- EXERCISE #1 (CH1): INTERACTIVE ER -> RELATIONAL SCHEMA BUILDER ---
@@ -252,7 +252,7 @@
   const sqlChallenges = [
     {
       id: 'sql1',
-      week: 'Bài tập #3 (Tuần 4 – SQL Cơ bản)',
+      week: 'Chương 3 – Truy vấn SQL Cơ bản',
       title: 'Thử thách 1: Liệt kê danh sách sinh viên lớp 25TH2',
       prompt: 'Viết câu lệnh lấy các cột <code>MaSV, HoTen, NgaySinh</code> của các sinh viên thuộc lớp <code>\'25TH2\'</code>, sắp xếp theo <code>MaSV</code> tăng dần.',
       starter: "SELECT MaSV, HoTen, NgaySinh\nFROM SINHVIEN\nWHERE ... ;",
@@ -261,7 +261,7 @@
     },
     {
       id: 'sql2',
-      week: 'Bài tập #3 (Tuần 4 – SQL Cơ bản)',
+      week: 'Chương 3 – Truy vấn SQL Cơ bản',
       title: 'Thử thách 2: Tìm sinh viên chưa được phân lớp (Xử lý NULL)',
       prompt: 'Viết câu lệnh lấy <code>MaSV, HoTen</code> của những sinh viên hiện chưa có mã lớp (<code>MaLop</code> mang giá trị <code>NULL</code>).',
       starter: "SELECT MaSV, HoTen\nFROM SINHVIEN\nWHERE ... ;",
@@ -270,7 +270,7 @@
     },
     {
       id: 'sql3',
-      week: 'Bài tập #3 (Tuần 4 – SQL Cơ bản)',
+      week: 'Chương 3 – Truy vấn SQL Cơ bản',
       title: 'Thử thách 3: Tìm các môn học có từ 3 tín chỉ trở lên và tên bắt đầu bằng chữ "C"',
       prompt: 'Lấy <code>MaMH, TenMH, SoTinChi</code> từ bảng <code>MONHOC</code> thỏa mãn <code>SoTinChi &gt;= 3</code> và <code>TenMH</code> bắt đầu bằng chữ <code>\'C\'</code>.',
       starter: "SELECT MaMH, TenMH, SoTinChi\nFROM MONHOC\nWHERE ... ;",
@@ -279,7 +279,7 @@
     },
     {
       id: 'sql4',
-      week: 'Bài tập #4 (Tuần 5 – JOIN & GROUP BY)',
+      week: 'Chương 3 – Kết nối JOIN & GROUP BY',
       title: 'Thử thách 4: Thống kê sĩ số TẤT CẢ các lớp (kể cả lớp 0 sinh viên)',
       prompt: 'Liệt kê <code>MaLop, TenLop</code> và số lượng sinh viên (đặt tên cột là <code>SiSo</code>) của tất cả các lớp trong bảng <code>LOP</code> (lớp <code>25KT1</code> chưa có SV phải hiện <code>0</code>), sắp xếp theo <code>MaLop</code> tăng dần.',
       starter: "SELECT l.MaLop, l.TenLop, COUNT(sv.MaSV) AS SiSo\nFROM LOP l\n-- Chọn phép JOIN và GROUP BY phù hợp:\n",
@@ -288,7 +288,7 @@
     },
     {
       id: 'sql5',
-      week: 'Bài tập #4 (Tuần 5 – GROUP BY & HAVING)',
+      week: 'Chương 3 – GROUP BY & HAVING',
       title: 'Thử thách 5: Lọc sinh viên Giỏi có Điểm trung bình >= 8.0',
       prompt: 'Liệt kê <code>MaSV, HoTen</code> và điểm trung bình <code>ROUND(AVG(DiemTK), 2) AS DiemTB</code> của những sinh viên có điểm trung bình các môn đã học từ <code>8.0</code> trở lên, sắp xếp <code>DiemTB</code> giảm dần.',
       starter: "SELECT sv.MaSV, sv.HoTen, ROUND(AVG(dk.DiemTK), 2) AS DiemTB\nFROM SINHVIEN sv\nJOIN DANGKY dk ON sv.MaSV = dk.MaSV\n-- Viết tiếp GROUP BY, HAVING, ORDER BY:\n",
@@ -297,7 +297,7 @@
     },
     {
       id: 'sql6',
-      week: 'Bài tập #4 (Tuần 5 – Truy vấn con Subquery)',
+      week: 'Chương 3 – Truy vấn con (Subquery)',
       title: 'Thử thách 6: Tìm môn học CHƯA CÓ sinh viên nào đăng ký',
       prompt: 'Liệt kê <code>MaMH, TenMH</code> từ bảng <code>MONHOC</code> mà chưa xuất hiện trong bảng <code>DANGKY</code> (sử dụng <code>NOT EXISTS</code> hoặc <code>NOT IN</code>).',
       starter: "SELECT MaMH, TenMH\nFROM MONHOC mh\nWHERE ... ;",
@@ -306,7 +306,7 @@
     },
     {
       id: 'sql7',
-      week: 'Bài tập #5 (Tuần 7 Sáng – Chương 4: Tạo VIEW)',
+      week: 'Chương 4 – Khung nhìn (VIEW)',
       title: 'Thử thách 7: Tạo Khung nhìn (VIEW) kết quả học tập',
       prompt: 'Hãy viết câu lệnh tạo khung nhìn tên <code>vw_BangDiem</code> gồm 3 cột <code>MaSV, MaMH, DiemTK</code> lấy từ bảng <code>DANGKY</code> cho các môn có <code>DiemTK &gt;= 5.0</code>.',
       starter: "CREATE VIEW vw_BangDiem AS\nSELECT ... ;",
@@ -316,7 +316,7 @@
     },
     {
       id: 'sql8',
-      week: 'Bài tập #5 (Tuần 7 Sáng – Chương 4: Viết TRIGGER)',
+      week: 'Chương 4 – Lập trình TRIGGER',
       title: 'Thử thách 8: Viết TRIGGER tự động tính Điểm Tổng Kết khi thêm mới',
       prompt: 'Hoàn thiện Trigger <code>trg_TinhDiem</code> kích hoạt <code>AFTER INSERT ON DANGKY</code> để tự động cập nhật <code>DiemTK = ROUND(0.4 * NEW.DiemQT + 0.6 * NEW.DiemThi, 1)</code> cho dòng vừa chèn.',
       starter: "CREATE TRIGGER trg_TinhDiem AFTER INSERT ON DANGKY\nBEGIN\n  UPDATE DANGKY\n  SET DiemTK = ROUND(0.4 * NEW.DiemQT + 0.6 * NEW.DiemThi, 1)\n  WHERE MaSV = NEW.MaSV AND MaMH = NEW.MaMH AND HocKy = NEW.HocKy;\nEND;",
